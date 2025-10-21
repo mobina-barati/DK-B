@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI Management Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .add-kpi-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .btn-edit {
+            background: #10b981;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            margin-right: 8px;
+        }
+
+        .btn-edit:hover {
+            background: #059669;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .kpi-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .kpi-category {
+            font-size: 0.75rem;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        .kpi-values {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .value-item {
+            text-align: center;
+        }
+
+        .value-label {
+            font-size: 0.75rem;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .value-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .progress-percent {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .kpi-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KPI Management</h1>
+            <p class="subtitle">Track and manage your key performance indicators</p>
+        </header>
+
+        <div class="add-kpi-section">
+            <form id="kpiForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kpiName">KPI Name</label>
+                        <input type="text" id="kpiName" placeholder="e.g., Monthly Revenue" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentValue">Current</label>
+                        <input type="number" id="currentValue" placeholder="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetValue">Target</label>
+                        <input type="number" id="targetValue" placeholder="100" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Finance">Finance</option>
+                            <option value="HR">HR</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" id="submitBtn">Add KPI</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="kpiContainer" class="kpi-grid"></div>
+    </div>
+
+    <script>
+        let kpis = [];
+        let editingId = null;
+
+        // Load KPIs from localStorage
+        function loadKPIs() {
+            const stored = localStorage.getItem('kpis');
+            if (stored) {
+                kpis = JSON.parse(stored);
+            }
+            renderKPIs();
+        }
+
+        // Save KPIs to localStorage
+        function saveKPIs() {
+            localStorage.setItem('kpis', JSON.stringify(kpis));
+        }
+
+        // Calculate progress percentage
+        function calculateProgress(current, target) {
+            if (target === 0) return 0;
+            return Math.min(Math.round((current / target) * 100), 100);
+        }
+
+        // Get progress class
+        function getProgressClass(percent) {
+            if (percent >= 100) return 'complete';
+            if (percent >= 70) return 'warning';
+            return '';
+        }
+
+        // Render all KPIs
+        function renderKPIs() {
+            const container = document.getElementById('kpiContainer');
+
+            if (kpis.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <p class="empty-state-text">No KPIs yet. Add your first KPI to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = kpis.map(kpi => {
+                const progress = calculateProgress(kpi.current, kpi.target);
+                const progressClass = getProgressClass(progress);
+
+                return `
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">${kpi.name}</div>
+                            <div class="kpi-category">${kpi.category}</div>
+                        </div>
+                        <div class="kpi-values">
+                            <div class="value-item">
+                                <div class="value-label">Current</div>
+                                <div class="value-number">${kpi.current}</div>
+                            </div>
+                            <div class="value-item">
+                                <div class="value-label">Target</div>
+                                <div class="value-number">${kpi.target}</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${progressClass}" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="progress-percent">${progress}% Complete</div>
+                        <div class="kpi-actions">
+                            <button class="btn-edit" onclick="editKPI('${kpi.id}')">Edit</button>
+                            <button class="btn-delete" onclick="deleteKPI('${kpi.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add or update KPI
+        document.getElementById('kpiForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('kpiName').value;
+            const current = parseFloat(document.getElementById('currentValue').value);
+            const target = parseFloat(document.getElementById('targetValue').value);
+            const category = document.getElementById('category').value;
+
+            if (editingId) {
+                // Update existing KPI
+                const index = kpis.findIndex(k => k.id === editingId);
+                if (index !== -1) {
+                    kpis[index] = { ...kpis[index], name, current, target, category };
+                }
+                editingId = null;
+                document.getElementById('submitBtn').textContent = 'Add KPI';
+            } else {
+                // Add new KPI
+                const kpi = {
+                    id: Date.now().toString(),
+                    name,
+                    current,
+                    target,
+                    category
+                };
+                kpis.push(kpi);
+            }
+
+            saveKPIs();
+            renderKPIs();
+            this.reset();
+        });
+
+        // Edit KPI
+        function editKPI(id) {
+            const kpi = kpis.find(k => k.id === id);
+            if (kpi) {
+                document.getElementById('kpiName').value = kpi.name;
+                document.getElementById('currentValue').value = kpi.current;
+                document.getElementById('targetValue').value = kpi.target;
+                document.getElementById('category').value = kpi.category;
+                document.getElementById('submitBtn').textContent = 'Update KPI';
+                editingId = id;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Delete KPI
+        function deleteKPI(id) {
+            if (confirm('Are you sure you want to delete this KPI?')) {
+                kpis = kpis.filter(k => k.id !== id);
+                saveKPIs();
+                renderKPIs();
+            }
+        }
+
+        // Initialize
+        loadKPIs();
+    </script>
+</body>
+</html>
